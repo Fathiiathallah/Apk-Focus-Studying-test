@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Smart Focus & Study Tracker - Ubah HP menjadi pengawas belajarmu dengan AI Face Tracking">
+  <meta name="theme-color" content="#0a0e17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Smart Focus - Study Tracker</title>
+  
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Main Content -->
+  <main class="page-wrapper">
+    <div class="container">
+
+      <!-- Hero Section -->
+      <section class="hero-section" id="heroSection">
+        <div class="hero-orbit">
+          <div class="hero-orbit-ring"></div>
+          <div class="hero-orbit-ring-2"></div>
+          <div class="hero-orbit-center">🎯</div>
+        </div>
+        <p class="hero-greeting" id="heroGreeting"></p>
+        <h1 class="hero-name" id="heroName">Smart Focus</h1>
+        <p class="hero-subtitle" id="heroSubtitle" data-i18n="home_subtitle"></p>
+      </section>
+
+      <!-- Start Session Button -->
+      <section class="start-section">
+        <a href="app.html" class="btn btn-primary start-btn" id="startSessionBtn">
+          <span class="btn-pulse"></span>
+          <span class="btn-content">
+            <span class="btn-icon">▶</span>
+            <span data-i18n="home_start_session"></span>
+          </span>
+        </a>
+      </section>
+
+      <!-- Today Stats -->
+      <section class="stats-section">
+        <h2 class="section-title" data-i18n="home_today_stats"></h2>
+        <div class="stats-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon focus">⏱️</div>
+            <div class="stat-value" id="statFocusTime">0<span class="stat-unit" data-i18n="home_minutes"></span></div>
+            <div class="stat-label" data-i18n="home_focus_time"></div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon sessions">📚</div>
+            <div class="stat-value" id="statSessions">0</div>
+            <div class="stat-label" data-i18n="home_sessions"></div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon score">📊</div>
+            <div class="stat-value" id="statAvgScore">0<span class="stat-unit">%</span></div>
+            <div class="stat-label" data-i18n="home_avg_score"></div>
+          </div>
+          <div class="glass-card stat-card">
+            <div class="stat-icon streak">🔥</div>
+            <div class="stat-value" id="statStreak">0<span class="stat-unit" data-i18n="home_days"></span></div>
+            <div class="stat-label" data-i18n="home_streak"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Sessions -->
+      <section class="recent-section">
+        <h2 class="section-title" data-i18n="home_recent_sessions"></h2>
+        <div id="recentSessionsList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Quick Tips -->
+      <section class="tips-section">
+        <h2 class="section-title" data-i18n="home_quick_tips"></h2>
+        <div class="tips-list">
+          <div class="glass-card tip-item">
+            <span class="tip-number">1</span>
+            <span class="tip-text" data-i18n="home_tip_1"></span>
+          </div>
+          <div class="glass-card tip-item">
+            <span class="tip-number">2</span>
+            <span class="tip-text" data-i18n="home_tip_2"></span>
+          </div>
+          <div class="glass-card tip-item">
+            <span class="tip-number">3</span>
+            <span class="tip-text" data-i18n="home_tip_3"></span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="index.html" class="nav-item active" id="navHome">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span data-i18n="nav_home"></span>
+    </a>
+    <a href="app.html" class="nav-item" id="navSession">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polygon points="10 8 16 12 10 16 10 8"></polygon>
+      </svg>
+      <span data-i18n="nav_session"></span>
+    </a>
+    <a href="history.html" class="nav-item" id="navHistory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20V10"></path>
+        <path d="M18 20V4"></path>
+        <path d="M6 20v-4"></path>
+      </svg>
+      <span data-i18n="nav_history"></span>
+    </a>
+    <a href="settings.html" class="nav-item" id="navSettings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+      </svg>
+      <span data-i18n="nav_settings"></span>
+    </a>
+    <a href="parent.html" class="nav-item" id="navParent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span data-i18n="nav_parent"></span>
+    </a>
+  </nav>
+
+  <!-- Scripts -->
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    // ========== INIT ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      initLanguage();
+      renderHome();
+    });
+
+    function initTheme() {
+      const settings = storage.getSettings();
+      document.documentElement.setAttribute('data-theme', settings.darkMode ? 'dark' : 'light');
+    }
+
+    function initLanguage() {
+      const settings = storage.getSettings();
+      i18n.setLanguage(settings.language || 'id');
+      document.documentElement.lang = i18n.getLanguage();
+    }
+
+    function renderHome() {
+      // Greeting
+      const profile = storage.getProfile();
+      const greeting = i18n.getGreeting();
+      document.getElementById('heroGreeting').textContent = greeting;
+      
+      if (profile.name) {
+        document.getElementById('heroName').textContent = profile.name;
+      }
+
+      // Today Stats
+      const stats = storage.getTodayStats();
+      document.getElementById('statFocusTime').innerHTML = 
+        `${stats.totalMinutes}<span class="stat-unit">${i18n.t('home_minutes')}</span>`;
+      document.getElementById('statSessions').textContent = stats.sessions;
+      document.getElementById('statAvgScore').innerHTML = 
+        `${stats.avgScore}<span class="stat-unit">%</span>`;
+      document.getElementById('statStreak').innerHTML = 
+        `${stats.streak}<span class="stat-unit">${i18n.t('home_days')}</span>`;
+
+      // Recent Sessions
+      renderRecentSessions();
+    }
+
+    function renderRecentSessions() {
+      const sessions = storage.getTodaySessions();
+      const container = document.getElementById('recentSessionsList');
+
+      if (sessions.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card empty-state">
+            <div class="empty-state-icon">📖</div>
+            <p class="empty-state-text" data-i18n="home_no_sessions">${i18n.t('home_no_sessions')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = sessions.slice(0, 5).map(session => {
+        const scoreClass = session.avgFocusScore >= 70 ? 'high' : session.avgFocusScore >= 40 ? 'medium' : 'low';
+        const time = new Date(session.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        return `
+          <div class="glass-card session-card">
+            <div class="session-card-icon">📚</div>
+            <div class="session-card-info">
+              <div class="session-card-subject">${session.subject || 'Study Session'}</div>
+              <div class="session-card-meta">
+                <span>⏱ ${session.duration} ${i18n.t('home_minutes')}</span>
+                <span>🕐 ${time}</span>
+              </div>
+            </div>
+            <div class="session-card-score">
+              <span class="score-value ${scoreClass}">${session.avgFocusScore}%</span>
+              <span class="score-label">Focus</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========== Service Worker ==========
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+    }
+
+    // ========== Toast utility ==========
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <span class="toast-icon">${icons[type]}</span>
+        <span class="toast-message">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

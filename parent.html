@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Smart Focus - Mode Orang Tua / Parental Control">
+  <meta name="theme-color" content="#0a0e17">
+  <title>Smart Focus - Parental Control</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/parent.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  <main class="page-wrapper">
+    <div class="container">
+      <div class="parent-header">
+        <h1 data-i18n="parent_title"></h1>
+        <div class="demo-badge">Demo Mode</div>
+      </div>
+
+      <!-- PIN Section -->
+      <div id="pinSection" class="pin-section">
+        <div class="pin-icon">🔒</div>
+        <p id="pinPrompt" data-i18n="parent_login"></p>
+        <div class="pin-input-group">
+          <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-idx="0">
+          <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-idx="1">
+          <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-idx="2">
+          <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-idx="3">
+        </div>
+        <div class="pin-error" id="pinError"></div>
+        <button class="btn btn-primary btn-full" id="pinSubmitBtn" onclick="submitPin()">
+          <span data-i18n="parent_login_btn"></span>
+        </button>
+      </div>
+
+      <!-- Dashboard (hidden until PIN) -->
+      <div id="parentDashboard" class="parent-dashboard">
+        <!-- Daily Report -->
+        <div class="glass-card-glow report-card">
+          <div class="report-emoji">📋</div>
+          <p class="report-text" id="reportText"></p>
+        </div>
+
+        <!-- Stats -->
+        <div class="parent-stats">
+          <div class="glass-card parent-stat-card">
+            <div class="parent-stat-value" id="parentTotalHours">0</div>
+            <div class="parent-stat-label" data-i18n="history_total_hours"></div>
+          </div>
+          <div class="glass-card parent-stat-card">
+            <div class="parent-stat-value" id="parentSessions">0</div>
+            <div class="parent-stat-label" data-i18n="history_sessions_count"></div>
+          </div>
+          <div class="glass-card parent-stat-card">
+            <div class="parent-stat-value" id="parentAvgFocus">0%</div>
+            <div class="parent-stat-label" data-i18n="history_avg_focus"></div>
+          </div>
+          <div class="glass-card parent-stat-card">
+            <div class="parent-stat-value" id="parentStreak">0</div>
+            <div class="parent-stat-label" data-i18n="home_streak"></div>
+          </div>
+        </div>
+
+        <!-- Weekly Chart -->
+        <div class="glass-card parent-chart">
+          <div class="section-title" data-i18n="parent_weekly_trend"></div>
+          <div class="parent-chart-canvas">
+            <canvas id="parentChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Schedule -->
+        <section class="schedule-section">
+          <div class="section-title" data-i18n="parent_schedule"></div>
+          <div class="glass-card" style="padding:0;overflow:hidden">
+            <div id="scheduleList"></div>
+            <button class="settings-action-btn" onclick="addSchedule()">
+              <span class="settings-row-icon">➕</span>
+              <span data-i18n="parent_add_schedule"></span>
+            </button>
+          </div>
+        </section>
+
+        <button class="btn btn-secondary btn-full parent-logout-btn" onclick="parentLogout()">
+          <span data-i18n="parent_logout"></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="nav_home"></span></a>
+    <a href="app.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span data-i18n="nav_session"></span></a>
+    <a href="history.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span data-i18n="nav_history"></span></a>
+    <a href="settings.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span data-i18n="nav_settings"></span></a>
+    <a href="parent.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_parent"></span></a>
+  </nav>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let isCreatingPin = false;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = storage.getSettings();
+      document.documentElement.setAttribute('data-theme', s.darkMode ? 'dark' : 'light');
+      i18n.setLanguage(s.language || 'id');
+
+      const parentData = storage.getParentData();
+      if (!parentData.pin) {
+        isCreatingPin = true;
+        document.getElementById('pinPrompt').textContent = i18n.t('parent_set_pin');
+        document.getElementById('pinSubmitBtn').querySelector('span').textContent = i18n.t('parent_set_pin');
+      }
+
+      setupPinInputs();
+    });
+
+    function setupPinInputs() {
+      const inputs = document.querySelectorAll('.pin-digit');
+      inputs.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          if (e.target.value && idx < 3) inputs[idx + 1].focus();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !e.target.value && idx > 0) inputs[idx - 1].focus();
+        });
+      });
+    }
+
+    function getPin() {
+      return Array.from(document.querySelectorAll('.pin-digit')).map(i => i.value).join('');
+    }
+
+    function submitPin() {
+      const pin = getPin();
+      if (pin.length !== 4) return;
+
+      if (isCreatingPin) {
+        storage.setParentPin(pin);
+        isCreatingPin = false;
+        showDashboard();
+      } else {
+        if (storage.verifyParentPin(pin)) {
+          showDashboard();
+        } else {
+          document.getElementById('pinError').textContent = i18n.t('parent_wrong_pin');
+          document.querySelectorAll('.pin-digit').forEach(i => { i.value = ''; });
+          document.querySelector('.pin-digit').focus();
+        }
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('pinSection').style.display = 'none';
+      document.getElementById('parentDashboard').classList.add('visible');
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      // Today stats
+      const todayStats = storage.getTodayStats();
+      const totalHours = (todayStats.totalMinutes / 60).toFixed(1);
+      const profile = storage.getProfile();
+      const childName = profile.name || 'Anak';
+
+      document.getElementById('reportText').innerHTML = 
+        `${i18n.t('parent_report_text')} <span class="report-highlight">${totalHours} ${i18n.t('parent_focus_hours')}</span> ${i18n.t('parent_without_distraction')}`;
+
+      // Weekly
+      const weekData = storage.getWeekStats();
+      const entries = Object.values(weekData);
+      const weekMin = entries.reduce((s,d) => s + d.totalMinutes, 0);
+      const weekSessions = entries.reduce((s,d) => s + d.sessions, 0);
+      const scored = entries.filter(d => d.sessions > 0);
+      const avgFocus = scored.length > 0 ? Math.round(scored.reduce((s,d) => s + d.avgScore, 0) / scored.length) : 0;
+
+      document.getElementById('parentTotalHours').textContent = (weekMin / 60).toFixed(1);
+      document.getElementById('parentSessions').textContent = weekSessions;
+      document.getElementById('parentAvgFocus').textContent = avgFocus + '%';
+      document.getElementById('parentStreak').textContent = storage.getStreak();
+
+      renderParentChart(weekData);
+      renderSchedules();
+    }
+
+    function renderParentChart(weekData) {
+      const canvas = document.getElementById('parentChart');
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+
+      const W = rect.width, H = rect.height;
+      const days = Object.keys(weekData);
+      const values = days.map(k => weekData[k].totalMinutes);
+      const maxVal = Math.max(...values, 1);
+      const dayLabels = [i18n.t('mon'), i18n.t('tue'), i18n.t('wed'), i18n.t('thu'), i18n.t('fri'), i18n.t('sat'), i18n.t('sun')];
+      const pad = { top: 10, bottom: 25, left: 10, right: 10 };
+      const chartW = W - pad.left - pad.right;
+      const chartH = H - pad.top - pad.bottom;
+      const barW = chartW / 7 * 0.55;
+      const gap = chartW / 7;
+
+      values.forEach((val, i) => {
+        const barH = (val / maxVal) * chartH;
+        const x = pad.left + i * gap + (gap - barW) / 2;
+        const y = pad.top + chartH - barH;
+        const grad = ctx.createLinearGradient(x, y, x, y + barH);
+        grad.addColorStop(0, '#00E5A0');
+        grad.addColorStop(1, '#00BCD4');
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, [3, 3, 0, 0]);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.fillStyle = '#6B7280';
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(dayLabels[i] || '', x + barW / 2, H - 5);
+      });
+    }
+
+    function renderSchedules() {
+      const parentData = storage.getParentData();
+      const list = document.getElementById('scheduleList');
+      if (!parentData.schedules || parentData.schedules.length === 0) {
+        list.innerHTML = '<div style="padding:var(--space-lg);text-align:center;color:var(--text-tertiary);font-size:var(--text-sm)">Belum ada jadwal</div>';
+        return;
+      }
+      list.innerHTML = parentData.schedules.map((s, i) => `
+        <div class="schedule-item">
+          <div>
+            <div class="schedule-time">${s.start} - ${s.end}</div>
+            <div class="schedule-days">${s.days || 'Setiap Hari'}</div>
+          </div>
+          <button class="schedule-delete" onclick="deleteSchedule(${i})">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function addSchedule() {
+      const start = prompt('Jam mulai (HH:MM):', '19:00');
+      const end = prompt('Jam selesai (HH:MM):', '21:00');
+      if (!start || !end) return;
+      const parentData = storage.getParentData();
+      parentData.schedules = parentData.schedules || [];
+      parentData.schedules.push({ start, end, days: 'Senin - Jumat' });
+      storage.updateParentData({ schedules: parentData.schedules });
+      renderSchedules();
+    }
+
+    function deleteSchedule(idx) {
+      const parentData = storage.getParentData();
+      parentData.schedules.splice(idx, 1);
+      storage.updateParentData({ schedules: parentData.schedules });
+      renderSchedules();
+    }
+
+    function parentLogout() {
+      document.getElementById('pinSection').style.display = '';
+      document.getElementById('parentDashboard').classList.remove('visible');
+      document.querySelectorAll('.pin-digit').forEach(i => { i.value = ''; });
+      document.getElementById('pinError').textContent = '';
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-message">${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('toast-exit'); setTimeout(() => t.remove(), 300); }, 3000);
+    }
+  </script>
+</body>
+</html>

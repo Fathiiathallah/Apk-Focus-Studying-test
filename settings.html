@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Smart Focus - Pengaturan Aplikasi">
+  <meta name="theme-color" content="#0a0e17">
+  <title>Smart Focus - Pengaturan</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  <main class="page-wrapper">
+    <div class="container">
+      <div class="settings-header">
+        <h1 data-i18n="settings_title"></h1>
+      </div>
+
+      <!-- Profile -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_profile"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">👤</span><span data-i18n="settings_name"></span></div>
+            <input type="text" class="input" id="settingsName" style="width:150px;text-align:right" data-i18n-placeholder="settings_name_placeholder" onchange="saveName()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Timer -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_timer"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">⏱️</span><span data-i18n="settings_default_focus"></span></div>
+            <div class="settings-row-value"><span id="focusVal">25</span> min
+              <button class="duration-btn" style="width:28px;height:28px;font-size:var(--text-sm)" onclick="adjSetting('focus',-5)">−</button>
+              <button class="duration-btn" style="width:28px;height:28px;font-size:var(--text-sm)" onclick="adjSetting('focus',5)">+</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">☕</span><span data-i18n="settings_default_break"></span></div>
+            <div class="settings-row-value"><span id="breakVal">5</span> min
+              <button class="duration-btn" style="width:28px;height:28px;font-size:var(--text-sm)" onclick="adjSetting('break',-1)">−</button>
+              <button class="duration-btn" style="width:28px;height:28px;font-size:var(--text-sm)" onclick="adjSetting('break',1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detection -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_detection"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">🎯</span><span data-i18n="settings_sensitivity"></span></div>
+            <select class="settings-select" id="sensitivitySelect" onchange="saveSensitivity()">
+              <option value="low" data-i18n="settings_sensitivity_low"></option>
+              <option value="medium" data-i18n="settings_sensitivity_medium" selected></option>
+              <option value="high" data-i18n="settings_sensitivity_high"></option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alarm -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_alarm"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">🔊</span><span data-i18n="settings_alarm_volume"></span></div>
+            <input type="range" class="range-slider" id="volumeSlider" min="0" max="100" value="70" onchange="saveVolume()">
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">📳</span><span data-i18n="settings_alarm_vibration"></span></div>
+            <label class="toggle"><input type="checkbox" id="vibrationToggle" checked onchange="saveVibration()"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_appearance"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">🌙</span><span data-i18n="settings_dark_mode"></span></div>
+            <label class="toggle"><input type="checkbox" id="darkModeToggle" checked onchange="saveDarkMode()"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-label"><span class="settings-row-icon">🌐</span><span data-i18n="settings_language"></span></div>
+            <select class="settings-select" id="langSelect" onchange="saveLang()">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data -->
+      <div class="settings-group">
+        <div class="settings-group-title" data-i18n="settings_data"></div>
+        <div class="glass-card" style="padding:0;overflow:hidden">
+          <button class="settings-action-btn" onclick="exportData()"><span class="settings-row-icon">📤</span><span data-i18n="settings_export"></span></button>
+          <button class="settings-action-btn" onclick="importData()"><span class="settings-row-icon">📥</span><span data-i18n="settings_import"></span></button>
+          <button class="settings-action-btn danger" onclick="clearData()"><span class="settings-row-icon">🗑️</span><span data-i18n="settings_clear"></span></button>
+        </div>
+      </div>
+
+      <div class="settings-version">Smart Focus & Study Tracker v1.0.0</div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="nav_home"></span></a>
+    <a href="app.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span data-i18n="nav_session"></span></a>
+    <a href="history.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg><span data-i18n="nav_history"></span></a>
+    <a href="settings.html" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg><span data-i18n="nav_settings"></span></a>
+    <a href="parent.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="nav_parent"></span></a>
+  </nav>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const s = storage.getSettings();
+      document.documentElement.setAttribute('data-theme', s.darkMode ? 'dark' : 'light');
+      i18n.setLanguage(s.language || 'id');
+      loadSettings();
+    });
+
+    function loadSettings() {
+      const s = storage.getSettings();
+      const p = storage.getProfile();
+      document.getElementById('settingsName').value = p.name || '';
+      document.getElementById('focusVal').textContent = s.focusDuration || 25;
+      document.getElementById('breakVal').textContent = s.breakDuration || 5;
+      document.getElementById('sensitivitySelect').value = s.sensitivity || 'medium';
+      document.getElementById('volumeSlider').value = (s.alarmVolume || 0.7) * 100;
+      document.getElementById('vibrationToggle').checked = s.alarmVibration !== false;
+      document.getElementById('darkModeToggle').checked = s.darkMode !== false;
+      document.getElementById('langSelect').value = s.language || 'id';
+      // Update select option text
+      updateSelectOptions();
+    }
+
+    function updateSelectOptions() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (el.tagName === 'OPTION') el.textContent = i18n.t(el.getAttribute('data-i18n'));
+      });
+    }
+
+    function saveName() {
+      storage.updateProfile({ name: document.getElementById('settingsName').value.trim() });
+      showToast(i18n.t('success'), 'success');
+    }
+
+    function adjSetting(type, delta) {
+      const el = document.getElementById(type === 'focus' ? 'focusVal' : 'breakVal');
+      let val = parseInt(el.textContent) + delta;
+      if (type === 'focus') val = Math.max(5, Math.min(120, val));
+      else val = Math.max(1, Math.min(30, val));
+      el.textContent = val;
+      storage.updateSettings(type === 'focus' ? { focusDuration: val } : { breakDuration: val });
+    }
+
+    function saveSensitivity() {
+      storage.updateSettings({ sensitivity: document.getElementById('sensitivitySelect').value });
+    }
+
+    function saveVolume() {
+      storage.updateSettings({ alarmVolume: document.getElementById('volumeSlider').value / 100 });
+    }
+
+    function saveVibration() {
+      storage.updateSettings({ alarmVibration: document.getElementById('vibrationToggle').checked });
+    }
+
+    function saveDarkMode() {
+      const dark = document.getElementById('darkModeToggle').checked;
+      storage.updateSettings({ darkMode: dark });
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    }
+
+    function saveLang() {
+      const lang = document.getElementById('langSelect').value;
+      storage.updateSettings({ language: lang });
+      i18n.setLanguage(lang);
+      updateSelectOptions();
+    }
+
+    function exportData() {
+      const data = storage.exportData();
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'smartfocus_data.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast(i18n.t('success'), 'success');
+    }
+
+    function importData() {
+      const input = document.createElement('input');
+      input.type = 'file'; input.accept = '.json';
+      input.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (storage.importData(ev.target.result)) {
+            showToast(i18n.t('success'), 'success');
+            loadSettings();
+          } else { showToast(i18n.t('error'), 'error'); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
+    function clearData() {
+      if (confirm(i18n.t('settings_clear_confirm'))) {
+        storage.clearAll();
+        showToast(i18n.t('success'), 'success');
+        loadSettings();
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-message">${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.classList.add('toast-exit'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+  </script>
+</body>
+</html>
